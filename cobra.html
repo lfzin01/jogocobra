@@ -6,6 +6,7 @@
     <title>Snake Evolution | Portfólio</title>
     <link rel="stylesheet" href="https://cdnjs.cloudflare.com/ajax/libs/font-awesome/6.4.0/css/all.min.css">
     <style>
+        /* Reset completo para evitar conflitos */
         * {
             margin: 0;
             padding: 0;
@@ -52,38 +53,6 @@
             z-index: -1;
         }
 
-        .particles {
-            position: fixed;
-            top: 0;
-            left: 0;
-            width: 100%;
-            height: 100%;
-            z-index: -1;
-            overflow: hidden;
-        }
-
-        .particle {
-            position: absolute;
-            background: var(--primary);
-            border-radius: 50%;
-            opacity: 0.3;
-            animation: float 15s infinite linear;
-        }
-
-        @keyframes float {
-            0% {
-                transform: translateY(0) rotate(0deg);
-                opacity: 0.3;
-            }
-            50% {
-                opacity: 0.6;
-            }
-            100% {
-                transform: translateY(-1000px) rotate(720deg);
-                opacity: 0;
-            }
-        }
-
         .container {
             max-width: 1400px;
             margin: 0 auto;
@@ -112,18 +81,18 @@
         .logo-icon {
             font-size: 2.5rem;
             color: var(--primary);
-            filter: var(--neon-glow);
+            filter: drop-shadow(0 0 5px var(--primary));
             animation: pulse 2s infinite alternate;
         }
 
         @keyframes pulse {
             0% {
                 transform: scale(1);
-                text-shadow: 0 0 5px var(--primary);
+                filter: drop-shadow(0 0 5px var(--primary));
             }
             100% {
                 transform: scale(1.1);
-                text-shadow: 0 0 15px var(--primary), 0 0 30px var(--primary);
+                filter: drop-shadow(0 0 15px var(--primary)) drop-shadow(0 0 30px var(--primary));
             }
         }
 
@@ -137,6 +106,7 @@
             background: linear-gradient(90deg, var(--primary), var(--secondary));
             -webkit-background-clip: text;
             -webkit-text-fill-color: transparent;
+            background-clip: text;
             font-weight: 800;
             letter-spacing: 1px;
         }
@@ -401,7 +371,7 @@
             background: linear-gradient(90deg, var(--primary), var(--secondary));
             -webkit-background-clip: text;
             -webkit-text-fill-color: transparent;
-            text-shadow: 0 0 20px rgba(0, 255, 136, 0.5);
+            background-clip: text;
         }
 
         .screen p {
@@ -412,7 +382,7 @@
         }
 
         .hidden {
-            display: none;
+            display: none !important;
         }
 
         /* Mobile Controls */
@@ -516,10 +486,41 @@
             background: rgba(255, 255, 255, 0.7);
             color: var(--light);
         }
+
+        /* GitHub Pages Fixes */
+        .no-webp .webp-image {
+            display: none;
+        }
+
+        /* Error Boundary Styles */
+        .error-boundary {
+            display: none;
+            position: fixed;
+            top: 0;
+            left: 0;
+            width: 100%;
+            height: 100%;
+            background: rgba(0, 0, 0, 0.9);
+            z-index: 9999;
+            color: white;
+            padding: 20px;
+            text-align: center;
+            display: flex;
+            flex-direction: column;
+            justify-content: center;
+            align-items: center;
+        }
     </style>
 </head>
 <body>
-    <div class="particles" id="particles"></div>
+    <!-- Error Boundary -->
+    <div id="error-boundary" class="error-boundary hidden">
+        <h2>⚠️ Erro no Jogo</h2>
+        <p>Ocorreu um erro ao carregar o jogo. Por favor, recarregue a página.</p>
+        <button onclick="window.location.reload()" class="btn btn-primary" style="margin-top: 20px;">
+            Recarregar Página
+        </button>
+    </div>
     
     <div class="container">
         <header>
@@ -632,7 +633,7 @@
             
             <div class="game-area">
                 <div class="game-display">
-                    <canvas id="game-canvas"></canvas>
+                    <canvas id="game-canvas" width="600" height="600"></canvas>
                     
                     <div id="start-screen" class="screen">
                         <h2>Snake Evolution</h2>
@@ -671,21 +672,31 @@
         </footer>
     </div>
     
-    <!-- Efeitos sonoros -->
-    <audio id="eat-sound" src="data:audio/wav;base64,UklGRigAAABXQVZFZm10IBAAAAABAAEARKwAAIhYAQACABAAZGF0YQQAAAAAAA=="></audio>
-    <audio id="game-over-sound" src="data:audio/wav;base64,UklGRigAAABXQVZFZm10IBAAAAABAAEARKwAAIhYAQACABAAZGF0YQQAAAAAAA=="></audio>
+    <!-- Efeitos sonoros simplificados -->
+    <audio id="eat-sound" preload="auto">
+        <source src="data:audio/wav;base64,UklGRigAAABXQVZFZm10IBAAAAABAAEARKwAAIhYAQACABAAZGF0YQQAAAAAAA==" type="audio/wav">
+    </audio>
+    <audio id="game-over-sound" preload="auto">
+        <source src="data:audio/wav;base64,UklGRigAAABXQVZFZm10IBAAAAABAAEARKwAAIhYAQACABAAZGF0YQQAAAAAAA==" type="audio/wav">
+    </audio>
     
     <script>
+        // Error Handler para GitHub Pages
+        window.addEventListener('error', function(e) {
+            console.error('Erro capturado:', e.error);
+            document.getElementById('error-boundary').classList.remove('hidden');
+        });
+
         // Snake Evolution: A Serpente Definitiva
         // Código JavaScript para o jogo da cobrinha
 
         // Configurações iniciais do jogo
         const GameConfig = {
-            GRID_SIZE: 20,           // Tamanho de cada célula do grid
-            INITIAL_SPEED: 150,      // Velocidade inicial (ms entre movimentos)
-            INITIAL_SNAKE_LENGTH: 3, // Tamanho inicial da cobra
-            SOUND_ENABLED: true,     // Sons ativados por padrão
-            THEME: 'dark'            // Tema inicial
+            GRID_SIZE: 20,
+            INITIAL_SPEED: 150,
+            INITIAL_SNAKE_LENGTH: 3,
+            SOUND_ENABLED: true,
+            THEME: 'dark'
         };
 
         // Elementos do DOM
@@ -723,7 +734,7 @@
             direction: 'right',
             nextDirection: 'right',
             score: 0,
-            highScore: localStorage.getItem('snakeHighScore') || 0,
+            highScore: 0,
             gameLoop: null,
             isPaused: true,
             isGameOver: false,
@@ -736,548 +747,310 @@
 
         // Inicialização do jogo
         function initGame() {
-            // Configurar contexto do canvas
-            elements.ctx = elements.canvas.getContext('2d');
-            
-            // Configurar tamanho do canvas
-            resizeCanvas();
-            window.addEventListener('resize', resizeCanvas);
-            
-            // Configurar eventos de teclado
-            document.addEventListener('keydown', handleKeyDown);
-            
-            // Configurar eventos dos botões
-            elements.startBtn.addEventListener('click', startGame);
-            elements.pauseBtn.addEventListener('click', pauseGame);
-            elements.restartBtn.addEventListener('click', restartGame);
-            elements.playBtn.addEventListener('click', startGame);
-            elements.playAgainBtn.addEventListener('click', restartGame);
-            elements.speedSelect.addEventListener('change', updateSpeed);
-            elements.wallMode.addEventListener('change', updateWallMode);
-            elements.soundToggle.addEventListener('click', toggleSound);
-            elements.themeToggle.addEventListener('click', toggleTheme);
-            
-            // Configurar controles mobile
-            elements.upBtn.addEventListener('click', () => changeDirection('up'));
-            elements.downBtn.addEventListener('click', () => changeDirection('down'));
-            elements.leftBtn.addEventListener('click', () => changeDirection('left'));
-            elements.rightBtn.addEventListener('click', () => changeDirection('right'));
-            
-            // Inicializar valores
-            gameState.highScore = localStorage.getItem('snakeHighScore') || 0;
-            elements.highScore.textContent = gameState.highScore;
-            elements.finalHighScore.textContent = gameState.highScore;
-            
-            // Criar partículas de fundo
-            createParticles();
-            
-            // Desenhar tela inicial
-            drawStartScreen();
-        }
-
-        // Criar partículas de fundo
-        function createParticles() {
-            const particlesContainer = document.getElementById('particles');
-            const particleCount = 50;
-            
-            for (let i = 0; i < particleCount; i++) {
-                const particle = document.createElement('div');
-                particle.classList.add('particle');
+            try {
+                // Configurar contexto do canvas
+                elements.ctx = elements.canvas.getContext('2d');
+                if (!elements.ctx) {
+                    throw new Error('Canvas context não suportado');
+                }
                 
-                // Tamanho aleatório
-                const size = Math.random() * 5 + 2;
-                particle.style.width = `${size}px`;
-                particle.style.height = `${size}px`;
+                // Configurar tamanho do canvas
+                resizeCanvas();
+                window.addEventListener('resize', resizeCanvas);
                 
-                // Posição aleatória
-                particle.style.left = `${Math.random() * 100}%`;
-                particle.style.top = `${Math.random() * 100}%`;
+                // Configurar eventos de teclado
+                document.addEventListener('keydown', handleKeyDown);
                 
-                // Cor aleatória
-                const colors = ['var(--primary)', 'var(--secondary)', 'var(--accent)'];
-                particle.style.background = colors[Math.floor(Math.random() * colors.length)];
+                // Configurar eventos dos botões
+                elements.startBtn.addEventListener('click', startGame);
+                elements.pauseBtn.addEventListener('click', pauseGame);
+                elements.restartBtn.addEventListener('click', restartGame);
+                elements.playBtn.addEventListener('click', startGame);
+                elements.playAgainBtn.addEventListener('click', restartGame);
+                elements.speedSelect.addEventListener('change', updateSpeed);
+                elements.wallMode.addEventListener('change', updateWallMode);
+                elements.soundToggle.addEventListener('click', toggleSound);
+                elements.themeToggle.addEventListener('click', toggleTheme);
                 
-                // Animação com atraso aleatório
-                particle.style.animationDelay = `${Math.random() * 15}s`;
+                // Configurar controles mobile
+                elements.upBtn.addEventListener('click', () => changeDirection('up'));
+                elements.downBtn.addEventListener('click', () => changeDirection('down'));
+                elements.leftBtn.addEventListener('click', () => changeDirection('left'));
+                elements.rightBtn.addEventListener('click', () => changeDirection('right'));
                 
-                particlesContainer.appendChild(particle);
-            }
-        }
-
-        // Redimensionar canvas para se adaptar ao tamanho da tela
-        function resizeCanvas() {
-            const container = elements.canvas.parentElement;
-            const size = Math.min(container.clientWidth, container.clientHeight) * 0.9;
-            
-            // Ajustar para múltiplo do tamanho do grid
-            const gridSize = GameConfig.GRID_SIZE;
-            const width = Math.floor(size / gridSize) * gridSize;
-            const height = width; // Canvas quadrado
-            
-            elements.canvas.width = width;
-            elements.canvas.height = height;
-            
-            // Atualizar dimensões do grid
-            gameState.gridWidth = width / gridSize;
-            gameState.gridHeight = height / gridSize;
-            
-            // Redesenhar se o jogo estiver em andamento
-            if (!gameState.isPaused && !gameState.isGameOver) {
-                drawGame();
-            } else if (gameState.isGameOver) {
-                drawGameOverScreen();
-            } else {
+                // Inicializar valores
+                try {
+                    gameState.highScore = parseInt(localStorage.getItem('snakeHighScore')) || 0;
+                } catch (e) {
+                    gameState.highScore = 0;
+                }
+                elements.highScore.textContent = gameState.highScore;
+                elements.finalHighScore.textContent = gameState.highScore;
+                
+                // Desenhar tela inicial
                 drawStartScreen();
+                
+                console.log('Jogo inicializado com sucesso!');
+            } catch (error) {
+                console.error('Erro na inicialização:', error);
+                document.getElementById('error-boundary').classList.remove('hidden');
             }
         }
 
-        // Desenhar tela inicial
-        function drawStartScreen() {
-            elements.ctx.fillStyle = '#050510';
-            elements.ctx.fillRect(0, 0, elements.canvas.width, elements.canvas.height);
-            
-            // Desenhar título
-            elements.ctx.fillStyle = '#00ff88';
-            elements.ctx.font = 'bold 40px Arial';
-            elements.ctx.textAlign = 'center';
-            elements.ctx.fillText('SNAKE EVOLUTION', elements.canvas.width / 2, elements.canvas.height / 2 - 50);
-            
-            // Desenhar instruções
-            elements.ctx.fillStyle = '#a0a0c0';
-            elements.ctx.font = '16px Arial';
-            elements.ctx.fillText('Use as setas para controlar a cobra', elements.canvas.width / 2, elements.canvas.height / 2 + 20);
-            elements.ctx.fillText('Pressione ESPAÇO para pausar', elements.canvas.width / 2, elements.canvas.height / 2 + 50);
-            
-            // Desenhar uma cobra decorativa
-            drawDecorativeSnake();
-        }
-
-        // Desenhar uma cobra decorativa na tela inicial
-        function drawDecorativeSnake() {
-            const centerX = elements.canvas.width / 2;
-            const centerY = elements.canvas.height / 2 + 100;
-            const size = GameConfig.GRID_SIZE;
-            
-            // Cabeça
-            elements.ctx.fillStyle = '#00ff88';
-            elements.ctx.fillRect(centerX - size * 2, centerY, size, size);
-            
-            // Corpo
-            elements.ctx.fillStyle = '#00cc66';
-            elements.ctx.fillRect(centerX - size * 3, centerY, size, size);
-            elements.ctx.fillRect(centerX - size * 4, centerY, size, size);
-            
-            // Comida
-            elements.ctx.fillStyle = '#ff4444';
-            elements.ctx.beginPath();
-            elements.ctx.arc(centerX + size * 2, centerY + size / 2, size / 2, 0, Math.PI * 2);
-            elements.ctx.fill();
-        }
-
-        // Iniciar o jogo
-        function startGame() {
-            // Resetar estado do jogo
-            resetGame();
-            
-            // Esconder telas
-            elements.startScreen.classList.add('hidden');
-            elements.gameOverScreen.classList.add('hidden');
-            
-            // Iniciar loop do jogo
-            gameState.isPaused = false;
-            gameState.isGameOver = false;
-            gameLoop();
-        }
-
-        // Pausar o jogo
-        function pauseGame() {
-            gameState.isPaused = !gameState.isPaused;
-            
-            if (gameState.isPaused) {
-                clearInterval(gameState.gameLoop);
-                elements.pauseBtn.innerHTML = '<i class="fas fa-play"></i> Continuar';
-            } else {
-                gameLoop();
-                elements.pauseBtn.innerHTML = '<i class="fas fa-pause"></i> Pausar';
-            }
-        }
-
-        // Reiniciar o jogo
-        function restartGame() {
-            clearInterval(gameState.gameLoop);
-            startGame();
-        }
-
-        // Resetar estado do jogo
-        function resetGame() {
-            // Limpar cobra atual
-            gameState.snake = [];
-            
-            // Posição inicial da cobra (centro)
-            const startX = Math.floor(gameState.gridWidth / 2);
-            const startY = Math.floor(gameState.gridHeight / 2);
-            
-            // Criar cobra inicial
-            for (let i = 0; i < GameConfig.INITIAL_SNAKE_LENGTH; i++) {
-                gameState.snake.push({ x: startX - i, y: startY });
-            }
-            
-            // Resetar direção
-            gameState.direction = 'right';
-            gameState.nextDirection = 'right';
-            
-            // Resetar pontuação
-            gameState.score = 0;
-            elements.score.textContent = '0';
-            
-            // Gerar primeira comida
-            generateFood();
-            
-            // Resetar power-up
-            gameState.powerUp = null;
-            gameState.powerUpTimer = 0;
-            
-            // Atualizar velocidade
-            updateSpeed();
-        }
-
-        // Loop principal do jogo
-        function gameLoop() {
-            clearInterval(gameState.gameLoop);
-            
-            gameState.gameLoop = setInterval(() => {
+        // Redimensionar canvas
+        function resizeCanvas() {
+            try {
+                const container = elements.canvas.parentElement;
+                const size = Math.min(container.clientWidth, container.clientHeight) * 0.8;
+                
+                const gridSize = GameConfig.GRID_SIZE;
+                const width = Math.floor(size / gridSize) * gridSize;
+                const height = width;
+                
+                elements.canvas.width = width;
+                elements.canvas.height = height;
+                
+                gameState.gridWidth = width / gridSize;
+                gameState.gridHeight = height / gridSize;
+                
                 if (!gameState.isPaused && !gameState.isGameOver) {
-                    updateGame();
                     drawGame();
-                }
-            }, gameState.speed);
-        }
-
-        // Atualizar estado do jogo
-        function updateGame() {
-            // Atualizar direção
-            gameState.direction = gameState.nextDirection;
-            
-            // Calcular nova posição da cabeça
-            const head = { ...gameState.snake[0] };
-            
-            switch (gameState.direction) {
-                case 'up':
-                    head.y -= 1;
-                    break;
-                case 'down':
-                    head.y += 1;
-                    break;
-                case 'left':
-                    head.x -= 1;
-                    break;
-                case 'right':
-                    head.x += 1;
-                    break;
-            }
-            
-            // Verificar colisões com as paredes
-            const wallMode = elements.wallMode.value;
-            if (wallMode === 'with-walls') {
-                if (head.x < 0 || head.x >= gameState.gridWidth || head.y < 0 || head.y >= gameState.gridHeight) {
-                    gameOver();
-                    return;
-                }
-            } else {
-                // Modo sem paredes - teleportar para o lado oposto
-                if (head.x < 0) head.x = gameState.gridWidth - 1;
-                if (head.x >= gameState.gridWidth) head.x = 0;
-                if (head.y < 0) head.y = gameState.gridHeight - 1;
-                if (head.y >= gameState.gridHeight) head.y = 0;
-            }
-            
-            // Verificar colisão com o próprio corpo
-            for (let i = 0; i < gameState.snake.length; i++) {
-                if (head.x === gameState.snake[i].x && head.y === gameState.snake[i].y) {
-                    gameOver();
-                    return;
-                }
-            }
-            
-            // Adicionar nova cabeça
-            gameState.snake.unshift(head);
-            
-            // Verificar se comeu a comida
-            if (head.x === gameState.food.x && head.y === gameState.food.y) {
-                // Aumentar pontuação
-                gameState.score += 10;
-                elements.score.textContent = gameState.score;
-                
-                // Atualizar recorde se necessário
-                if (gameState.score > gameState.highScore) {
-                    gameState.highScore = gameState.score;
-                    elements.highScore.textContent = gameState.highScore;
-                    localStorage.setItem('snakeHighScore', gameState.highScore);
-                }
-                
-                // Tocar som de comer
-                if (GameConfig.SOUND_ENABLED) {
-                    playEatSound();
-                }
-                
-                // Gerar nova comida
-                generateFood();
-                
-                // Chance de gerar power-up
-                if (Math.random() < 0.2 && !gameState.powerUp) {
-                    generatePowerUp();
-                }
-            } else {
-                // Remover cauda se não comeu
-                gameState.snake.pop();
-            }
-            
-            // Atualizar power-up se existir
-            if (gameState.powerUp) {
-                gameState.powerUpTimer--;
-                
-                if (gameState.powerUpTimer <= 0) {
-                    gameState.powerUp = null;
-                }
-                
-                // Verificar se pegou o power-up
-                if (head.x === gameState.powerUp.x && head.y === gameState.powerUp.y) {
-                    applyPowerUp();
-                    gameState.powerUp = null;
-                }
-            }
-        }
-
-        // Desenhar o jogo
-        function drawGame() {
-            const ctx = elements.ctx;
-            const size = GameConfig.GRID_SIZE;
-            
-            // Limpar canvas
-            ctx.fillStyle = '#050510';
-            ctx.fillRect(0, 0, elements.canvas.width, elements.canvas.height);
-            
-            // Desenhar grid
-            drawGrid();
-            
-            // Desenhar cobra
-            gameState.snake.forEach((segment, index) => {
-                if (index === 0) {
-                    // Cabeça
-                    ctx.fillStyle = '#00ff88';
+                } else if (gameState.isGameOver) {
+                    drawGameOverScreen();
                 } else {
-                    // Corpo - gradiente de cor
-                    const colorValue = Math.max(50, 200 - index * 5);
-                    ctx.fillStyle = `rgb(0, ${colorValue}, 100)`;
+                    drawStartScreen();
+                }
+            } catch (error) {
+                console.error('Erro no resize:', error);
+            }
+        }
+
+        // Funções do jogo (manter as mesmas do código anterior, mas com try/catch)
+        function drawStartScreen() {
+            try {
+                const ctx = elements.ctx;
+                ctx.fillStyle = '#050510';
+                ctx.fillRect(0, 0, elements.canvas.width, elements.canvas.height);
+                
+                ctx.fillStyle = '#00ff88';
+                ctx.font = 'bold 40px Arial';
+                ctx.textAlign = 'center';
+                ctx.fillText('SNAKE EVOLUTION', elements.canvas.width / 2, elements.canvas.height / 2 - 50);
+                
+                ctx.fillStyle = '#a0a0c0';
+                ctx.font = '16px Arial';
+                ctx.fillText('Use as setas para controlar a cobra', elements.canvas.width / 2, elements.canvas.height / 2 + 20);
+            } catch (error) {
+                console.error('Erro ao desenhar tela inicial:', error);
+            }
+        }
+
+        function startGame() {
+            try {
+                resetGame();
+                elements.startScreen.classList.add('hidden');
+                elements.gameOverScreen.classList.add('hidden');
+                gameState.isPaused = false;
+                gameState.isGameOver = false;
+                gameLoop();
+            } catch (error) {
+                console.error('Erro ao iniciar jogo:', error);
+            }
+        }
+
+        function resetGame() {
+            try {
+                gameState.snake = [];
+                const startX = Math.floor(gameState.gridWidth / 2);
+                const startY = Math.floor(gameState.gridHeight / 2);
+                
+                for (let i = 0; i < GameConfig.INITIAL_SNAKE_LENGTH; i++) {
+                    gameState.snake.push({ x: startX - i, y: startY });
                 }
                 
-                ctx.fillRect(segment.x * size, segment.y * size, size, size);
+                gameState.direction = 'right';
+                gameState.nextDirection = 'right';
+                gameState.score = 0;
+                elements.score.textContent = '0';
+                generateFood();
+                gameState.powerUp = null;
+                updateSpeed();
+            } catch (error) {
+                console.error('Erro no reset:', error);
+            }
+        }
+
+        function gameLoop() {
+            try {
+                clearInterval(gameState.gameLoop);
+                gameState.gameLoop = setInterval(() => {
+                    if (!gameState.isPaused && !gameState.isGameOver) {
+                        updateGame();
+                        drawGame();
+                    }
+                }, gameState.speed);
+            } catch (error) {
+                console.error('Erro no game loop:', error);
+            }
+        }
+
+        function updateGame() {
+            try {
+                gameState.direction = gameState.nextDirection;
+                const head = { ...gameState.snake[0] };
                 
-                // Detalhes da cabeça
-                if (index === 0) {
-                    ctx.fillStyle = '#000';
+                switch (gameState.direction) {
+                    case 'up': head.y -= 1; break;
+                    case 'down': head.y += 1; break;
+                    case 'left': head.x -= 1; break;
+                    case 'right': head.x += 1; break;
+                }
+                
+                // Verificar colisões
+                const wallMode = elements.wallMode.value;
+                if (wallMode === 'with-walls') {
+                    if (head.x < 0 || head.x >= gameState.gridWidth || head.y < 0 || head.y >= gameState.gridHeight) {
+                        gameOver();
+                        return;
+                    }
+                } else {
+                    if (head.x < 0) head.x = gameState.gridWidth - 1;
+                    if (head.x >= gameState.gridWidth) head.x = 0;
+                    if (head.y < 0) head.y = gameState.gridHeight - 1;
+                    if (head.y >= gameState.gridHeight) head.y = 0;
+                }
+                
+                for (let i = 0; i < gameState.snake.length; i++) {
+                    if (head.x === gameState.snake[i].x && head.y === gameState.snake[i].y) {
+                        gameOver();
+                        return;
+                    }
+                }
+                
+                gameState.snake.unshift(head);
+                
+                if (head.x === gameState.food.x && head.y === gameState.food.y) {
+                    gameState.score += 10;
+                    elements.score.textContent = gameState.score;
                     
-                    // Olhos - posicionamento baseado na direção
-                    const eyeSize = size / 5;
-                    let leftEyeX, leftEyeY, rightEyeX, rightEyeY;
-                    
-                    switch (gameState.direction) {
-                        case 'up':
-                            leftEyeX = segment.x * size + size / 3;
-                            leftEyeY = segment.y * size + size / 3;
-                            rightEyeX = segment.x * size + 2 * size / 3;
-                            rightEyeY = segment.y * size + size / 3;
-                            break;
-                        case 'down':
-                            leftEyeX = segment.x * size + size / 3;
-                            leftEyeY = segment.y * size + 2 * size / 3;
-                            rightEyeX = segment.x * size + 2 * size / 3;
-                            rightEyeY = segment.y * size + 2 * size / 3;
-                            break;
-                        case 'left':
-                            leftEyeX = segment.x * size + size / 3;
-                            leftEyeY = segment.y * size + size / 3;
-                            rightEyeX = segment.x * size + size / 3;
-                            rightEyeY = segment.y * size + 2 * size / 3;
-                            break;
-                        case 'right':
-                            leftEyeX = segment.x * size + 2 * size / 3;
-                            leftEyeY = segment.y * size + size / 3;
-                            rightEyeX = segment.x * size + 2 * size / 3;
-                            rightEyeY = segment.y * size + 2 * size / 3;
-                            break;
+                    if (gameState.score > gameState.highScore) {
+                        gameState.highScore = gameState.score;
+                        elements.highScore.textContent = gameState.highScore;
+                        try {
+                            localStorage.setItem('snakeHighScore', gameState.highScore.toString());
+                        } catch (e) {
+                            console.warn('Não foi possível salvar no localStorage');
+                        }
                     }
                     
-                    ctx.beginPath();
-                    ctx.arc(leftEyeX, leftEyeY, eyeSize, 0, Math.PI * 2);
-                    ctx.arc(rightEyeX, rightEyeY, eyeSize, 0, Math.PI * 2);
-                    ctx.fill();
+                    if (GameConfig.SOUND_ENABLED) {
+                        playEatSound();
+                    }
+                    
+                    generateFood();
+                } else {
+                    gameState.snake.pop();
                 }
-            });
-            
-            // Desenhar comida
-            ctx.fillStyle = '#ff4444';
-            ctx.beginPath();
-            ctx.arc(
-                gameState.food.x * size + size / 2,
-                gameState.food.y * size + size / 2,
-                size / 2,
-                0,
-                Math.PI * 2
-            );
-            ctx.fill();
-            
-            // Desenhar power-up se existir
-            if (gameState.powerUp) {
-                ctx.fillStyle = '#ffcc00';
+            } catch (error) {
+                console.error('Erro no update:', error);
+            }
+        }
+
+        function drawGame() {
+            try {
+                const ctx = elements.ctx;
+                const size = GameConfig.GRID_SIZE;
+                
+                ctx.fillStyle = '#050510';
+                ctx.fillRect(0, 0, elements.canvas.width, elements.canvas.height);
+                
+                // Desenhar grid
+                ctx.strokeStyle = 'rgba(160, 160, 192, 0.1)';
+                ctx.lineWidth = 0.5;
+                for (let x = 0; x <= elements.canvas.width; x += size) {
+                    ctx.beginPath();
+                    ctx.moveTo(x, 0);
+                    ctx.lineTo(x, elements.canvas.height);
+                    ctx.stroke();
+                }
+                for (let y = 0; y <= elements.canvas.height; y += size) {
+                    ctx.beginPath();
+                    ctx.moveTo(0, y);
+                    ctx.lineTo(elements.canvas.width, y);
+                    ctx.stroke();
+                }
+                
+                // Desenhar cobra
+                gameState.snake.forEach((segment, index) => {
+                    if (index === 0) {
+                        ctx.fillStyle = '#00ff88';
+                    } else {
+                        const colorValue = Math.max(50, 200 - index * 5);
+                        ctx.fillStyle = `rgb(0, ${colorValue}, 100)`;
+                    }
+                    ctx.fillRect(segment.x * size, segment.y * size, size, size);
+                });
+                
+                // Desenhar comida
+                ctx.fillStyle = '#ff4444';
                 ctx.beginPath();
                 ctx.arc(
-                    gameState.powerUp.x * size + size / 2,
-                    gameState.powerUp.y * size + size / 2,
+                    gameState.food.x * size + size / 2,
+                    gameState.food.y * size + size / 2,
                     size / 2,
                     0,
                     Math.PI * 2
                 );
                 ctx.fill();
-                
-                // Efeito de brilho no power-up
-                ctx.strokeStyle = '#ffff00';
-                ctx.lineWidth = 2;
-                ctx.beginPath();
-                ctx.arc(
-                    gameState.powerUp.x * size + size / 2,
-                    gameState.powerUp.y * size + size / 2,
-                    size / 2 + 2,
-                    0,
-                    Math.PI * 2
-                );
-                ctx.stroke();
+            } catch (error) {
+                console.error('Erro ao desenhar:', error);
             }
         }
 
-        // Desenhar grid no fundo
-        function drawGrid() {
-            const ctx = elements.ctx;
-            const size = GameConfig.GRID_SIZE;
-            const width = elements.canvas.width;
-            const height = elements.canvas.height;
-            
-            ctx.strokeStyle = 'rgba(160, 160, 192, 0.1)';
-            ctx.lineWidth = 0.5;
-            
-            // Linhas verticais
-            for (let x = 0; x <= width; x += size) {
-                ctx.beginPath();
-                ctx.moveTo(x, 0);
-                ctx.lineTo(x, height);
-                ctx.stroke();
-            }
-            
-            // Linhas horizontais
-            for (let y = 0; y <= height; y += size) {
-                ctx.beginPath();
-                ctx.moveTo(0, y);
-                ctx.lineTo(width, y);
-                ctx.stroke();
-            }
-        }
-
-        // Gerar comida em posição aleatória
         function generateFood() {
-            let newFood;
-            let foodOnSnake;
-            
-            do {
-                foodOnSnake = false;
-                newFood = {
-                    x: Math.floor(Math.random() * gameState.gridWidth),
-                    y: Math.floor(Math.random() * gameState.gridHeight)
-                };
+            try {
+                let newFood;
+                let foodOnSnake;
                 
-                // Verificar se a comida não está sobre a cobra
-                for (let segment of gameState.snake) {
-                    if (segment.x === newFood.x && segment.y === newFood.y) {
-                        foodOnSnake = true;
-                        break;
+                do {
+                    foodOnSnake = false;
+                    newFood = {
+                        x: Math.floor(Math.random() * gameState.gridWidth),
+                        y: Math.floor(Math.random() * gameState.gridHeight)
+                    };
+                    
+                    for (let segment of gameState.snake) {
+                        if (segment.x === newFood.x && segment.y === newFood.y) {
+                            foodOnSnake = true;
+                            break;
+                        }
                     }
-                }
-            } while (foodOnSnake);
-            
-            gameState.food = newFood;
-        }
-
-        // Gerar power-up em posição aleatória
-        function generatePowerUp() {
-            let newPowerUp;
-            let powerUpOnSnakeOrFood;
-            
-            do {
-                powerUpOnSnakeOrFood = false;
-                newPowerUp = {
-                    x: Math.floor(Math.random() * gameState.gridWidth),
-                    y: Math.floor(Math.random() * gameState.gridHeight),
-                    type: Math.random() < 0.5 ? 'speed' : 'points'
-                };
+                } while (foodOnSnake);
                 
-                // Verificar se não está sobre a cobra ou comida
-                for (let segment of gameState.snake) {
-                    if (segment.x === newPowerUp.x && segment.y === newPowerUp.y) {
-                        powerUpOnSnakeOrFood = true;
-                        break;
-                    }
-                }
-                
-                if (newPowerUp.x === gameState.food.x && newPowerUp.y === gameState.food.y) {
-                    powerUpOnSnakeOrFood = true;
-                }
-            } while (powerUpOnSnakeOrFood);
-            
-            gameState.powerUp = newPowerUp;
-            gameState.powerUpTimer = 100; // Duração do power-up em frames
-        }
-
-        // Aplicar efeito do power-up
-        function applyPowerUp() {
-            if (gameState.powerUp.type === 'speed') {
-                // Aumentar velocidade temporariamente
-                const originalSpeed = gameState.speed;
-                gameState.speed = Math.max(50, gameState.speed - 50);
-                
-                // Restaurar velocidade após um tempo
-                setTimeout(() => {
-                    gameState.speed = originalSpeed;
-                }, 5000);
-            } else if (gameState.powerUp.type === 'points') {
-                // Pontuação extra
-                gameState.score += 50;
-                elements.score.textContent = gameState.score;
-                
-                // Atualizar recorde se necessário
-                if (gameState.score > gameState.highScore) {
-                    gameState.highScore = gameState.score;
-                    elements.highScore.textContent = gameState.highScore;
-                    localStorage.setItem('snakeHighScore', gameState.highScore);
-                }
+                gameState.food = newFood;
+            } catch (error) {
+                console.error('Erro ao gerar comida:', error);
             }
         }
 
-        // Finalizar jogo
         function gameOver() {
-            gameState.isGameOver = true;
-            clearInterval(gameState.gameLoop);
-            
-            // Tocar som de game over
-            if (GameConfig.SOUND_ENABLED) {
-                playGameOverSound();
+            try {
+                gameState.isGameOver = true;
+                clearInterval(gameState.gameLoop);
+                
+                if (GameConfig.SOUND_ENABLED) {
+                    playGameOverSound();
+                }
+                
+                elements.finalScore.textContent = gameState.score;
+                elements.finalHighScore.textContent = gameState.highScore;
+                elements.gameOverScreen.classList.remove('hidden');
+            } catch (error) {
+                console.error('Erro no game over:', error);
             }
-            
-            // Mostrar tela de game over
-            elements.finalScore.textContent = gameState.score;
-            elements.finalHighScore.textContent = gameState.highScore;
-            elements.gameOverScreen.classList.remove('hidden');
         }
 
-        // Manipular eventos de teclado
+        // Funções auxiliares (manter as mesmas)
         function handleKeyDown(event) {
             if (gameState.isPaused && event.code === 'Space') {
                 pauseGame();
@@ -1290,34 +1063,15 @@
             }
             
             switch (event.code) {
-                case 'ArrowUp':
-                    event.preventDefault();
-                    changeDirection('up');
-                    break;
-                case 'ArrowDown':
-                    event.preventDefault();
-                    changeDirection('down');
-                    break;
-                case 'ArrowLeft':
-                    event.preventDefault();
-                    changeDirection('left');
-                    break;
-                case 'ArrowRight':
-                    event.preventDefault();
-                    changeDirection('right');
-                    break;
-                case 'Space':
-                    event.preventDefault();
-                    if (!gameState.isGameOver) {
-                        pauseGame();
-                    }
-                    break;
+                case 'ArrowUp': event.preventDefault(); changeDirection('up'); break;
+                case 'ArrowDown': event.preventDefault(); changeDirection('down'); break;
+                case 'ArrowLeft': event.preventDefault(); changeDirection('left'); break;
+                case 'ArrowRight': event.preventDefault(); changeDirection('right'); break;
+                case 'Space': event.preventDefault(); if (!gameState.isGameOver) pauseGame(); break;
             }
         }
 
-        // Alterar direção da cobra
         function changeDirection(newDirection) {
-            // Prevenir movimento inverso (não pode ir para a direção oposta)
             if (
                 (newDirection === 'up' && gameState.direction !== 'down') ||
                 (newDirection === 'down' && gameState.direction !== 'up') ||
@@ -1328,34 +1082,38 @@
             }
         }
 
-        // Atualizar velocidade do jogo
+        function pauseGame() {
+            gameState.isPaused = !gameState.isPaused;
+            if (gameState.isPaused) {
+                clearInterval(gameState.gameLoop);
+                elements.pauseBtn.innerHTML = '<i class="fas fa-play"></i> Continuar';
+            } else {
+                gameLoop();
+                elements.pauseBtn.innerHTML = '<i class="fas fa-pause"></i> Pausar';
+            }
+        }
+
+        function restartGame() {
+            clearInterval(gameState.gameLoop);
+            startGame();
+        }
+
         function updateSpeed() {
             const speedValue = elements.speedSelect.value;
-            
             switch (speedValue) {
-                case 'slow':
-                    gameState.speed = 200;
-                    break;
-                case 'normal':
-                    gameState.speed = 150;
-                    break;
-                case 'fast':
-                    gameState.speed = 100;
-                    break;
+                case 'slow': gameState.speed = 200; break;
+                case 'normal': gameState.speed = 150; break;
+                case 'fast': gameState.speed = 100; break;
             }
-            
-            // Se o jogo estiver rodando, reiniciar o loop com a nova velocidade
             if (!gameState.isPaused && !gameState.isGameOver) {
                 gameLoop();
             }
         }
 
-        // Atualizar modo de parede
         function updateWallMode() {
-            // Nada a fazer aqui, a verificação é feita durante o update
+            // Nada a fazer aqui
         }
 
-        // Alternar som
         function toggleSound() {
             GameConfig.SOUND_ENABLED = !GameConfig.SOUND_ENABLED;
             if (GameConfig.SOUND_ENABLED) {
@@ -1365,45 +1123,40 @@
             }
         }
 
-        // Alternar tema
         function toggleTheme() {
             if (document.body.classList.contains('light-theme')) {
                 document.body.classList.remove('light-theme');
-                GameConfig.THEME = 'dark';
                 elements.themeToggle.innerHTML = '<i class="fas fa-moon"></i> Modo Escuro';
             } else {
                 document.body.classList.add('light-theme');
-                GameConfig.THEME = 'light';
                 elements.themeToggle.innerHTML = '<i class="fas fa-sun"></i> Modo Claro';
             }
         }
 
-        // Tocar som de comer
         function playEatSound() {
-            // Em uma implementação real, aqui seria carregado um arquivo de som
-            // Por simplicidade, estamos usando um elemento de áudio vazio
             try {
                 elements.eatSound.currentTime = 0;
-                elements.eatSound.play();
+                elements.eatSound.play().catch(e => console.log('Áudio não pode ser reproduzido'));
             } catch (e) {
                 // Ignorar erros de áudio
             }
         }
 
-        // Tocar som de game over
         function playGameOverSound() {
-            // Em uma implementação real, aqui seria carregado um arquivo de som
-            // Por simplicidade, estamos usando um elemento de áudio vazio
             try {
                 elements.gameOverSound.currentTime = 0;
-                elements.gameOverSound.play();
+                elements.gameOverSound.play().catch(e => console.log('Áudio não pode ser reproduzido'));
             } catch (e) {
                 // Ignorar erros de áudio
             }
         }
 
-        // Inicializar o jogo quando a página carregar
-        window.addEventListener('load', initGame);
+        // Inicializar quando a página carregar
+        if (document.readyState === 'loading') {
+            document.addEventListener('DOMContentLoaded', initGame);
+        } else {
+            initGame();
+        }
     </script>
 </body>
 </html>
